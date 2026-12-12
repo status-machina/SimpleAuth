@@ -1,9 +1,9 @@
 package com.statusmachina.simpleauth.mixin;
 
-import com.mojang.brigadier.ParseResults;
 import com.statusmachina.simpleauth.SimpleAuth;
 import net.minecraft.commands.CommandSourceStack; // Mojang mapping
 import net.minecraft.commands.Commands; // Mojang mapping
+import net.minecraft.commands.ParseBox;
 import net.minecraft.network.chat.Component; // Mojang mapping
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -32,10 +32,10 @@ import java.util.Locale;
 public class CommandsMixin {
 
     @Inject(method = "performCommand", at = @At("HEAD"), cancellable = true)
-    private void simpleauth$gateUnauthenticated(ParseResults<CommandSourceStack> parseResults,
-                                                String command,
-                                                CallbackInfo ci) {
-        CommandSourceStack source = parseResults.getContext().getSource();
+    private static void simpleauth$gateUnauthenticated(CommandSourceStack source,
+                                                       ParseBox.Result parseResult,
+                                                       String command,
+                                                       CallbackInfo ci) {
         Entity entity = source.getEntity();
         if (!(entity instanceof ServerPlayer player)) {
             return; // console / command block / non-player source — leave untouched

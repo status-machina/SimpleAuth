@@ -6,7 +6,7 @@ services:
     ports:
       - "25565:25565" # Java Edition
     environment:
-      VERSION: 26.3
+      VERSION: 26.4
       EULA: "TRUE"
       TYPE: FABRIC
       MODE: CREATIVE
@@ -16,7 +16,7 @@ services:
       OPS: Dad # Your admin user here
       MEMORY: 6G
       # Fabric specific
-      FABRIC_LOADER_VERSION: 0.19.5
+      FABRIC_LOADER_VERSION: 0.20.1
       # Auto-remove old mods on update
       REMOVE_OLD_MODS: "TRUE"
       REMOVE_OLD_MODS_INCLUDE: "SimpleAuth*.jar"

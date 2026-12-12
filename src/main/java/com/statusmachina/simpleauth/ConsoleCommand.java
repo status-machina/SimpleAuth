@@ -1,7 +1,7 @@
 package com.statusmachina.simpleauth;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack; // Mojang mapping
 import net.minecraft.commands.Commands; // Mojang mapping
@@ -11,16 +11,16 @@ public class ConsoleCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, SimpleAuth mod) {
         dispatcher.register(Commands.literal("setpassword")
-            .then(Commands.argument("player", StringArgumentType.string())
-                .then(Commands.argument("password", StringArgumentType.string())
+            .then(Commands.argument("player", StringArgument.string())
+                .then(Commands.argument("password", StringArgument.string())
                     .executes(context -> executeSetPassword(context, mod)))));
 
         dispatcher.register(Commands.literal("setrememberusers")
-            .then(Commands.argument("duration", StringArgumentType.string())
+            .then(Commands.argument("duration", StringArgument.string())
                 .executes(context -> executeSetRemember(context, mod))));
 
         dispatcher.register(Commands.literal("setauthtimeout")
-            .then(Commands.argument("seconds", StringArgumentType.string())
+            .then(Commands.argument("seconds", StringArgument.string())
                 .executes(context -> executeSetAuthTimeout(context, mod))));
     }
 
@@ -33,8 +33,8 @@ public class ConsoleCommand {
             return 0;
         }
 
-        String username = StringArgumentType.getString(context, "player");
-        String password = StringArgumentType.getString(context, "password");
+        String username = StringArgument.getString(context, "player");
+        String password = StringArgument.getString(context, "password");
 
         // Validate username
         String usernameError = InputValidator.validateUsername(username);
@@ -71,7 +71,7 @@ public class ConsoleCommand {
             return 0;
         }
 
-        String duration = StringArgumentType.getString(context, "duration");
+        String duration = StringArgument.getString(context, "duration");
 
         try {
             // Parse duration (e.g., "7d", "30d", "0d" to disable)
@@ -119,7 +119,7 @@ public class ConsoleCommand {
             return 0;
         }
 
-        String secondsStr = StringArgumentType.getString(context, "seconds");
+        String secondsStr = StringArgument.getString(context, "seconds");
 
         try {
             int seconds = Integer.parseInt(secondsStr);

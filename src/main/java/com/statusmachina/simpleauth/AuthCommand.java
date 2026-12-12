@@ -1,7 +1,7 @@
 package com.statusmachina.simpleauth;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack; // Mojang mapping
 import net.minecraft.commands.Commands; // Mojang mapping
@@ -12,7 +12,7 @@ public class AuthCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, SimpleAuth mod) {
         dispatcher.register(Commands.literal("login")
-            .then(Commands.argument("password", StringArgumentType.string())
+            .then(Commands.argument("password", StringArgument.string())
                 .executes(context -> execute(context, mod))));
     }
 
@@ -37,7 +37,7 @@ public class AuthCommand {
             return 0;
         }
 
-        String password = StringArgumentType.getString(context, "password");
+        String password = StringArgument.getString(context, "password");
 
         // Validate password input (prevent DOS with extremely long inputs)
         String passwordError = InputValidator.validatePassword(password);
