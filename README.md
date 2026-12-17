@@ -1,6 +1,6 @@
 # SimpleAuth
 
-Dead-simple authentication mod for Fabric on Minecraft 26.4.
+Dead-simple authentication mod for Fabric on Minecraft 26.4.1.
 
 Secure your offline-mode server with password authentication, IP-based session caching, and spectator mode enforcement.
 
@@ -21,9 +21,9 @@ Secure your offline-mode server with password authentication, IP-based session c
 
 ### Requirements
 
-- Minecraft 26.4 (Java Edition)
+- Minecraft 26.4.1 (Java Edition)
 - Fabric Loader 0.20.1+
-- Fabric API 0.169.3+26.4
+- Fabric API 0.169.5+26.4.1
 - Java 25+
 
 ### Installation Method 1: Manual Install
@@ -232,7 +232,7 @@ Since this is designed for offline-mode servers, anyone can join with any userna
 **Dependencies:**
 - BCrypt (org.mindrot:jbcrypt:0.4) - Password hashing
 - SQLite JDBC (org.xerial:sqlite-jdbc:3.45.1.0) - Database
-- Fabric API 0.169.3+26.4 - Events and commands
+- Fabric API 0.169.5+26.4.1 - Events and commands
 - Fabric Loader 0.20.1+ - Mod loading
 
 ### Implementation Details
@@ -266,9 +266,9 @@ Timeout → Kick player
 
 ### Compatibility
 
-- **Minecraft:** 26.4 (Java Edition)
+- **Minecraft:** 26.4.1 (Java Edition)
 - **Fabric Loader:** 0.20.1+
-- **Fabric API:** 0.169.3+26.4
+- **Fabric API:** 0.169.5+26.4.1
 - **Java:** 25+
 
 **Bedrock Edition:** Not currently supported (Geyser/Floodgate not yet compatible with 26.x)
@@ -295,7 +295,7 @@ export JAVA_HOME="/path/to/java25"
 ./gradlew build
 ```
 
-**Output:** `build/libs/SimpleAuth-1.6.0.jar`
+**Output:** `build/libs/SimpleAuth-1.6.1.jar`
 
 ### Local Testing
 
@@ -312,7 +312,7 @@ docker-compose logs -f mc
 ```
 
 **Test server includes:**
-- Fabric 26.4 on Java 25
+- Fabric 26.4.1 on Java 25
 - SimpleAuth (auto-mounted from `build/libs/`)
 - Creative mode, no whitelist
 - Op: `Dad`

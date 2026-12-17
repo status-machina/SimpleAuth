@@ -6,7 +6,7 @@ services:
       - '25565:25565'
       - '19132:19132/udp'
     environment:
-      VERSION: 26.4
+      VERSION: 26.4.1
       EULA: 'TRUE'
       TYPE: FABRIC
       MODE: CREATIVE
@@ -21,7 +21,7 @@ services:
     volumes:
       - 'mc_simpleauth_fabric:/data'
       # Mount our built Fabric mod
-      - './build/libs/SimpleAuth-1.6.0.jar:/data/mods/SimpleAuth.jar:ro'
+      - './build/libs/SimpleAuth-1.6.1.jar:/data/mods/SimpleAuth.jar:ro'
     stdin_open: true
     tty: true
 

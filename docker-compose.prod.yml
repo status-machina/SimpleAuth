@@ -6,7 +6,7 @@ services:
     ports:
       - "25565:25565" # Java Edition
     environment:
-      VERSION: 26.4
+      VERSION: 26.4.1
       EULA: "TRUE"
       TYPE: FABRIC
       MODE: CREATIVE
