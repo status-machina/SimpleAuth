@@ -103,6 +103,18 @@ setpassword Notch supersecret123
 setpassword Dad mypassword
 ```
 
+#### List Users
+```bash
+listusers
+```
+Prints one line per user: `<name> online=<true|false> last_login=<UTC time or never>`. `last_login` records password logins only.
+
+#### Remove User
+```bash
+removeuser <username>
+```
+Deletes the account and its remembered sessions, then kicks the player if online.
+
 #### Configure Remember Me
 ```bash
 setrememberusers <duration>
@@ -295,7 +307,7 @@ export JAVA_HOME="/path/to/java25"
 ./gradlew build
 ```
 
-**Output:** `build/libs/SimpleAuth-1.6.1.jar`
+**Output:** `build/libs/SimpleAuth-1.7.0.jar`
 
 ### Local Testing
 

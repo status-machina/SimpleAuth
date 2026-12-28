@@ -1,11 +1,18 @@
 package com.statusmachina.simpleauth;
 
+import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.context.CommandContext;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack; // Mojang mapping
 import net.minecraft.commands.Commands; // Mojang mapping
 import net.minecraft.network.chat.Component; // Mojang mapping
+import net.minecraft.server.level.ServerPlayer;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.stream.Collectors;
 
 public class ConsoleCommand {
 
@@ -22,6 +29,76 @@ public class ConsoleCommand {
         dispatcher.register(Commands.literal("setauthtimeout")
             .then(Commands.argument("seconds", StringArgument.string())
                 .executes(context -> executeSetAuthTimeout(context, mod))));
+
+        dispatcher.register(Commands.literal("listusers")
+            .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_OWNERS))
+            .executes(consoleOnly(context -> executeListUsers(context, mod))));
+
+        dispatcher.register(Commands.literal("removeuser")
+            .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_OWNERS))
+            .then(Commands.argument("player", StringArgument.word())
+                .executes(consoleOnly(context -> executeRemoveUser(context, mod)))));
+    }
+
+    /**
+     * Limits a command to the server console and RCON. The owner permission in requires()
+     * excludes command blocks, and this check excludes players, including level 4 operators.
+     */
+    private static Command<CommandSourceStack> consoleOnly(Command<CommandSourceStack> command) {
+        return context -> {
+            if (context.getSource().getEntity() != null) {
+                context.getSource().sendFailure(Component.literal("This command can only be run from console."));
+                return 0;
+            }
+            return command.run(context);
+        };
+    }
+
+    /**
+     * Prints one line per user: {@code <name> online=<bool> last_login=<ISO-8601 UTC | never>}.
+     * The reply is a single message because RCON joins separate messages without a newline.
+     */
+    private static int executeListUsers(CommandContext<CommandSourceStack> context, SimpleAuth mod) {
+        CommandSourceStack source = context.getSource();
+        try {
+            List<Database.User> users = mod.getDatabase().listUsers();
+            String lines = users.stream().map(user -> {
+                ServerPlayer player = source.getServer().getPlayerList().getPlayer(user.username());
+                boolean online = player != null && mod.isAuthenticated(player.getUUID());
+                String lastLogin = user.lastLogin() == null
+                    ? "never" : Instant.ofEpochMilli(user.lastLogin()).toString();
+                return user.username() + " online=" + online + " last_login=" + lastLogin;
+            }).collect(Collectors.joining("\n"));
+            source.sendSuccess(() -> Component.literal(users.isEmpty() ? "No users" : lines), false);
+            return users.size();
+        } catch (Exception e) {
+            source.sendFailure(Component.literal("§c✗ Failed to list users: " + e.getMessage() + "§r"));
+            return 0;
+        }
+    }
+
+    private static int executeRemoveUser(CommandContext<CommandSourceStack> context, SimpleAuth mod) {
+        CommandSourceStack source = context.getSource();
+        String username = StringArgument.getString(context, "player");
+        try {
+            if (!mod.getDatabase().removeUser(username)) {
+                source.sendFailure(Component.literal("§c✗ No such user: " + username + "§r"));
+                return 0;
+            }
+            SimpleAuth.LOGGER.info("USER_REMOVED: user={} by=console", username);
+
+            ServerPlayer player = source.getServer().getPlayerList().getPlayer(username);
+            if (player != null) {
+                mod.unauthenticate(player.getUUID());
+                player.connection.disconnect(Component.literal("§cYour account was removed."));
+            }
+            source.sendSuccess(() -> Component.literal("§a✓ Removed user " + username + "§r"), true);
+            return 1;
+        } catch (Exception e) {
+            SimpleAuth.LOGGER.error("USER_REMOVE_FAILED: user={} error={}", username, e.getMessage());
+            source.sendFailure(Component.literal("§c✗ Failed to remove user: " + e.getMessage() + "§r"));
+            return 0;
+        }
     }
 
     private static int executeSetPassword(CommandContext<CommandSourceStack> context, SimpleAuth mod) {

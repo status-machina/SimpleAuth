@@ -4,8 +4,13 @@ import org.mindrot.jbcrypt.BCrypt;
 
 import java.io.File;
 import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Database {
+
+    /** lastLogin is epoch milliseconds, or null when the user never logged in with a password. */
+    public record User(String username, Long lastLogin) {}
 
     private Connection connection;
 
@@ -60,7 +65,12 @@ public class Database {
 
             // Update password
             try (PreparedStatement stmt = connection.prepareStatement(
-                    "INSERT OR REPLACE INTO players (uuid, username, password_hash) VALUES (?, ?, ?)")) {
+                    """
+                    INSERT INTO players (uuid, username, password_hash) VALUES (?, ?, ?)
+                    ON CONFLICT(uuid) DO UPDATE SET
+                        username = excluded.username,
+                        password_hash = excluded.password_hash
+                    """)) {
                 // Use username as temporary UUID for console-set passwords
                 stmt.setString(1, username.toLowerCase());
                 stmt.setString(2, username);
@@ -89,6 +99,59 @@ public class Database {
                 SimpleAuth.LOGGER.error("Failed to rollback transaction", ex);
             }
             throw new RuntimeException("Failed to set password for " + username, e);
+        }
+    }
+
+    public List<User> listUsers() {
+        List<User> users = new ArrayList<>();
+        try (PreparedStatement stmt = connection.prepareStatement(
+                "SELECT username, last_login FROM players ORDER BY username COLLATE NOCASE");
+             ResultSet rs = stmt.executeQuery()) {
+            while (rs.next()) {
+                // wasNull() reports on the most recent getter, so it must directly follow getLong().
+                long millis = rs.getLong("last_login");
+                Long lastLogin = rs.wasNull() ? null : millis;
+                users.add(new User(rs.getString("username"), lastLogin));
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to list users", e);
+        }
+        return users;
+    }
+
+    /**
+     * Deletes the account and its remember sessions together. A surviving session would
+     * still log the user in, because the join check reads only remember_sessions.
+     *
+     * @return false if no such user exists
+     */
+    public boolean removeUser(String username) {
+        try {
+            connection.setAutoCommit(false);
+
+            int removed;
+            try (PreparedStatement stmt = connection.prepareStatement(
+                    "DELETE FROM players WHERE username = ? COLLATE NOCASE")) {
+                stmt.setString(1, username);
+                removed = stmt.executeUpdate();
+            }
+            try (PreparedStatement stmt = connection.prepareStatement(
+                    "DELETE FROM remember_sessions WHERE username = ? COLLATE NOCASE")) {
+                stmt.setString(1, username);
+                stmt.executeUpdate();
+            }
+
+            connection.commit();
+            connection.setAutoCommit(true);
+            return removed > 0;
+        } catch (SQLException e) {
+            try {
+                connection.rollback();
+                connection.setAutoCommit(true);
+            } catch (SQLException ex) {
+                SimpleAuth.LOGGER.error("Failed to rollback transaction", ex);
+            }
+            throw new RuntimeException("Failed to remove user " + username, e);
         }
     }
 
